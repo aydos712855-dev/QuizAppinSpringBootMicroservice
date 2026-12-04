@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 //import com.baiburin.dao.QuestionDao;
 import com.baiburin.dao.QuizDao;
+import com.baiburin.feign.QuizInterface;
 import com.baiburin.model.QuestionWrapper;
 import com.baiburin.model.Quiz;
 import com.baiburin.model.Response;
@@ -24,54 +25,32 @@ public class QuizService {
     @Autowired
     QuizDao quizDao;
 
-    /* @Autowired
-    QuestionDao questionDao; */
+    @Autowired
+    QuizInterface quizInterface;
 
     public ResponseEntity<String> createQuiz(String category, int numQ, String title) {
-        // TODO Auto-generated method stub
-        /* List<Question> questions = questionDao.findRandomQuestionsByCategory(category, numQ);
-
+        List<Integer> questions = quizInterface.getQuestionsForQuiz(category, numQ).getBody();
         Quiz quiz = new Quiz();
         quiz.setTitle(title);
-        quiz.setQuestions(questions);
-
-        quizDao.save(quiz); */
-
+        quiz.setQuestionIds(questions);
+        quizDao.save(quiz);
+        
         return new ResponseEntity<>("Success", HttpStatus.CREATED);
     }
 
     public ResponseEntity<List<QuestionWrapper>> getQuizQuestions(Integer id) {
-        /* /* Optional<Quiz> quiz = quizDao.findById(id);
-        if (quiz.isEmpty()) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        } */
-         List<QuestionWrapper> questionsForUser = new ArrayList<>();
-        /* for (Question q : quiz.get().getQuestions()) {
-            questionsForUser.add(new QuestionWrapper(
-                q.getId(),
-                q.getQuestionTitle(),
-                q.getOption1(),
-                q.getOption2(),
-                q.getOption3(),
-                q.getOption4()
-            ));
-        } */
-        return new ResponseEntity<>(questionsForUser, HttpStatus.OK);
+        Optional<Quiz> quizOpt = quizDao.findById(id);
+        if (quizOpt.isEmpty()) {
+            return new ResponseEntity<>(new ArrayList<>(), HttpStatus.NOT_FOUND);
+        }
+        Quiz quiz = quizOpt.get();
+        List<Integer> questionIds = quiz.getQuestionIds();
+        ResponseEntity<List<QuestionWrapper>> questions = quizInterface.getQuestionsFromId(questionIds);
+        return questions;
     }
 
     public ResponseEntity<Integer> calculateResult(Integer id, List<Response> responses) {
-        // TODO Auto-generated method stub
-        Quiz quiz = quizDao.findById(id).get();
-        //List<Question> questions = quiz.getQuestions();
-        int right = 0;
-        /* int i=0;
-        for (Response response : responses) {
-            if (response.getResponse().equals(questions.get(i).getRightAnswer())) {
-                right++;
-            }
-            i++;
-        } */
-        return new ResponseEntity<>(right, HttpStatus.OK);
-
+        ResponseEntity<Integer> score = quizInterface.getScore(responses);
+        return score;
     }
 }

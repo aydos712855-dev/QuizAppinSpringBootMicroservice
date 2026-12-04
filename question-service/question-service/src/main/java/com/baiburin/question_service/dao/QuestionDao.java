@@ -14,6 +14,6 @@ import com.baiburin.question_service.model.Question;
 public interface QuestionDao extends JpaRepository<Question, Integer> {
     List<Question> findByCategory(String category);
 
-    @Query(value = "SELECT q.id FROM question WHERE category = :category ORDER BY RANDOM() LIMIT :numQ", nativeQuery = true)
+    @Query(value = "SELECT id FROM question WHERE category = :category ORDER BY RANDOM() LIMIT :numQ", nativeQuery = true)
     List<Integer> findRandomQuestionsByCategory(@Param("category") String category, @Param("numQ") int numQ);
 }

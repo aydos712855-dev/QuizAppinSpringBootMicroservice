@@ -7,8 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
-
 import com.baiburin.quizapp.dao.QuestionDao;
 import com.baiburin.quizapp.model.Question;
 
@@ -39,7 +37,7 @@ public class QuestionService {
         return new ResponseEntity<>(new ArrayList<>(), HttpStatus.BAD_REQUEST);
     }
 
-    public ResponseEntity<String> addQuestion(@RequestBody Question question) {
+    public ResponseEntity<String> addQuestion(Question question) {
         // TODO Auto-generated method stub
         questionDao.save(question);
         return new ResponseEntity<>("success", HttpStatus.CREATED);
